@@ -1,0 +1,24 @@
+[Unit]
+Description=Paseo Agent Orchestrator & Web UI (127.0.0.1:6767)
+Documentation=https://paseo.sh/docs
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root
+Environment=HOME=/root
+Environment=PASEO_HOME=/root/.paseo
+Environment=NODE_ENV=production
+Environment=PATH=/opt/node24/bin:/root/.local/bin:/root/.opencode/bin:/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+EnvironmentFile=/etc/paseo.env
+ExecStart=/usr/local/bin/paseo daemon run
+Restart=always
+RestartSec=5
+SuccessExitStatus=143
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

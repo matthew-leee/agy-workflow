@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "pi_search": {
+      "command": "/root/pi-projects/pi-search/bin/pi-search-mcp",
+      "args": [],
+      "env": {
+        "PI_SEARCH_SEARXNG_URL": "http://127.0.0.1:8080",
+        "PI_SEARCH_DECISION_MODEL": "~perplexity/pplx-decider-latest"
+      }
+    }
+  }
+}

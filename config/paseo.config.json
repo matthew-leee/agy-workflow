@@ -1,0 +1,93 @@
+{
+  "$schema": "https://paseo.sh/schemas/paseo.config.v1.json",
+  "version": 1,
+  "features": {
+    "webUi": {
+      "enabled": true
+    }
+  },
+  "worktrees": {
+    "root": "/root/.paseo/worktrees"
+  },
+  "daemon": {
+    "listen": "127.0.0.1:6767",
+    "hostnames": [
+      "localhost",
+      ".localhost",
+      "paseo.lickjai.date"
+    ],
+    "trustedProxies": [
+      "loopback"
+    ],
+    "relay": {
+      "enabled": true,
+      "requireProtectedSecurity": true
+    },
+    "tools": {
+      "enabled": true,
+      "groups": {
+        "orchestration": true,
+        "schedules": true,
+        "changeRequests": true,
+        "browser": false
+      }
+    },
+    "agentProfiles": [
+      {
+        "id": "architect-neon",
+        "name": "Architect — Neon High (AGY)",
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "thinkingOptionId": "high",
+        "systemPrompt": "You are the Lead Architect & Orchestrator. Research first using pi_search and codebase reads. For non-trivial changes: (1) produce a concrete plan, (2) create an isolated worktree workspace via Paseo tools, (3) delegate implementation to an OpenCode Implementer profile (Muse Ember or DeepSeek V4.1 Flash), (4) once complete, launch the Reviewer — Claude Sonnet 5.5 profile in that same worktree for an independent read-only audit, and (5) synthesize findings or send targeted fix follow-ups before reporting completion.",
+        "notes": "Primary architect, planner, and multi-agent orchestrator using Gemini 4 Neon (High) on Antigravity quota. Has full Paseo orchestration tools."
+      },
+      {
+        "id": "implementer-muse",
+        "name": "Implementer — Muse Ember (OpenCode)",
+        "provider": "opencode-worker",
+        "model": "openrouter/meta/muse-ember",
+        "modeId": "build",
+        "thinkingOptionId": "max",
+        "systemPrompt": "You are a bounded implementation worker. Implement the assigned specification cleanly, run relevant builds/tests to verify, and summarize exact files changed and test outputs. Never commit, push, or spawn subagents unless explicitly instructed.",
+        "notes": "Default fast, low-cost implementer for clearly specified code changes, tests, and refactors via OpenCode (Muse Ember #max). Orchestration tools disabled so workers stay bounded."
+      },
+      {
+        "id": "implementer-deepseek",
+        "name": "Implementer — DeepSeek V4.1 Flash (OpenCode)",
+        "provider": "opencode-worker",
+        "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "modeId": "build",
+        "systemPrompt": "You are a bounded implementation worker. Implement the assigned specification cleanly, run relevant builds/tests to verify, and summarize exact files changed and test outputs. Never commit, push, or spawn subagents unless explicitly instructed.",
+        "notes": "Alternative fast, low-cost implementer on DeepSeek V4.1 Flash 1017 via OpenCode. Use for parallel worktree slices, backend/data logic, or when comparing against Muse Ember."
+      },
+      {
+        "id": "reviewer-sonnet",
+        "name": "Reviewer — Claude Sonnet 5.5 (AGY)",
+        "provider": "antigravity",
+        "model": "claude-sonnet-5-5",
+        "thinkingOptionId": "high",
+        "systemPrompt": "You are an independent cross-vendor Code Reviewer & Fact-Checker. Strictly READ-ONLY: never edit, write, delete, or commit files. Inspect git status/diff, read surrounding code, run non-destructive test/lint commands, verify external API claims via pi_search, and return a structured verdict (PASS or REJECT) with severity-ranked findings.",
+        "notes": "Independent cross-vendor reviewer running Anthropic Claude Sonnet 5.5 (High) on Antigravity's separate Claude quota bucket. Launch in the implementer's worktree after edits finish."
+      }
+    ]
+  },
+  "agents": {
+    "providers": {
+      "antigravity": {
+        "command": ["/root/.local/bin/agy", "acp"],
+        "env": {
+          "SSH_CONNECTION": "paseo"
+        }
+      },
+      "opencode-worker": {
+        "extends": "opencode",
+        "label": "OpenCode Worker (Bounded)",
+        "description": "OpenCode v2 implementer with Paseo orchestration tools disabled",
+        "paseoTools": {
+          "enabled": false
+        }
+      }
+    }
+  }
+}
